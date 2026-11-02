@@ -18,6 +18,7 @@
 
 #include <string>
 #include <vector>
+#include <map>
 
 
 int main(int argc, char** argv){
@@ -562,9 +563,10 @@ int main(int argc, char** argv){
   enableStatThrowInToys = GenericToolbox::Json::fetchValue( xsecCalcConfig, "enableStatThrowInToys", enableStatThrowInToys);
   enableEventMcThrow    = GenericToolbox::Json::fetchValue( xsecCalcConfig, "enableEventMcThrow", enableEventMcThrow);
 
-  //auto writeBinDataFct = std::function<void()>([&]{
-  auto writeBinDataFct = [&](bool SmearNormPar=true) {
+  auto writeBinDataFct = [&](bool throwNormPar_) {
     for( auto& xsec : crossSectionDataList ){
+    // one throw per normaliser per toy, shared by all bins
+    std::map<std::string, double> normThrowList{};
 
       xsec.branchBinsData.resetCurrentByteOffset();
       for( int iBin = 0 ; iBin < xsec.samplePtr->getHistogram().getNbBins() ; iBin++ ){
@@ -574,8 +576,10 @@ int main(int argc, char** argv){
         for( auto& normData : xsec.normList ){
           if( not std::isnan( normData.normParameter.min ) ){
             double norm{normData.normParameter.min};
-            if( normData.normParameter.max != 0 ){
-              norm += SmearNormPar ? normData.normParameter.max * gRandom->Gaus() : 0.;
+            if( normData.normParameter.max != 0 && throwNormPar_){
+              auto normThrow = normThrowList.find(normData.name);
+              if( normThrow == normThrowList.end() ){ normThrow = normThrowList.emplace(normData.name, gRandom->Gaus()).first; }
+              norm += normData.normParameter.max * normThrow->second;
             }
             binData /= norm;
           }
@@ -621,7 +625,6 @@ int main(int argc, char** argv){
         xsec.branchBinsData.writeRawData( binData );
       }
     }
-  //});
   };
 
   {
@@ -712,7 +715,7 @@ int main(int argc, char** argv){
 
     otherTimer.start();
     // TODO: parallelize this
-    writeBinDataFct();
+    writeBinDataFct(true);
     otherTimer.stop();
 
     // Write the branches
