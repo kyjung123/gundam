@@ -564,9 +564,10 @@ int main(int argc, char** argv){
   enableEventMcThrow    = GenericToolbox::Json::fetchValue( xsecCalcConfig, "enableEventMcThrow", enableEventMcThrow);
 
   auto writeBinDataFct = [&](bool throwNormPar_) {
-    for( auto& xsec : crossSectionDataList ){
     // one throw per normaliser per toy, shared by all bins
     std::map<std::string, double> normThrowList{};
+
+    for( auto& xsec : crossSectionDataList ){
 
       xsec.branchBinsData.resetCurrentByteOffset();
       for( int iBin = 0 ; iBin < xsec.samplePtr->getHistogram().getNbBins() ; iBin++ ){
