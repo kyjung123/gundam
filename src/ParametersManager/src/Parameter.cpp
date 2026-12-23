@@ -36,6 +36,12 @@ void Parameter::configureImpl(){
   GenericToolbox::Json::fillEnum(_config_, _priorType_, "priorType");
   if( _priorType_ == PriorType::Flat ){ _isFree_ = true; }
 
+  GenericToolbox::Json::fillValue(_config_, _lowSideQuarticPenalty_, "lowSideQuarticPenalty");
+  if( _lowSideQuarticPenalty_ != 0 ){
+    LogThrowIf(_lowSideQuarticPenalty_ < 0, "lowSideQuarticPenalty must be positive: " << getFullTitle());
+    LogWarning << getFullTitle() << ": one-sided quartic penalty below the prior, k = " << _lowSideQuarticPenalty_ << std::endl;
+  }
+
 }
 void Parameter::initializeImpl() {
   LogThrowIf(_owner_ == nullptr, "Parameter set ref is not set.");

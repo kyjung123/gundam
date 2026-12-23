@@ -325,6 +325,14 @@ double LikelihoodInterface::evalPenaltyLikelihood(const ParameterSet& parSet_) {
     }
   }
 
+  // one-sided quartic penalty: k*((x - prior)/sigma)^4 for x < prior
+  for( const auto& par : parSet_.getParameterList() ){
+    const double k{par.getLowSideQuarticPenalty()};
+    if( k == 0 or not par.isEnabled() or par.isFixed() ){ continue; }
+    const double t{(par.getParameterValue() - par.getPriorValue()) / par.getStdDevValue()};
+    if( t < 0 ){ buffer += k * t*t*t*t; }
+  }
+
   return buffer;
 }
 

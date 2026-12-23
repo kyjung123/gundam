@@ -150,6 +150,9 @@ public:
   [[nodiscard]] const JsonType &getDialDefinitionsList() const{ return _dialDefinitionsList_; }
   [[nodiscard]] const ParameterSet *getOwner() const{ return _owner_; }
   [[nodiscard]] PriorType getPriorType() const{ return _priorType_; }
+  /// Coefficient k of the one-sided penalty k*((x - prior)/sigma)^4, which is
+  /// added to the prior penalty only for x < prior. Zero (default) disables it.
+  [[nodiscard]] double getLowSideQuarticPenalty() const{ return _lowSideQuarticPenalty_; }
 
   /// Copy the prior value of the parameter into the current value.  This will
   /// fail if the prior value has not been set.
@@ -219,6 +222,7 @@ private:
   // Internals
   const ParameterSet* _owner_{nullptr};
   PriorType _priorType_{PriorType::Gaussian};
+  double _lowSideQuarticPenalty_{0};
 
   /// A set of flags used to define if the parameter set has valid parameter
   /// values.
